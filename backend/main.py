@@ -24,6 +24,18 @@ from .cart import (
 from .schemas import AddCartItemRequest, UpdateCartItemRequest
 
 
+from .orders import (
+    preview_order,
+    place_order,
+    get_order_details,
+    advance_order_status,
+    cancel_order
+)
+
+from .schemas import PlaceOrderRequest
+
+
+
 # Create the FastAPI application
 app = FastAPI(
     title="Twiggy Genie Commerce API",
@@ -289,4 +301,78 @@ def delete_cart_item(
         db=db,
         user=current_user,
         dish_id=dish_id
+    )
+
+
+
+# ----------------------------------
+# PREVIEW ORDER
+# ----------------------------------
+
+@app.post("/api/orders/preview")
+def preview_customer_order(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    return preview_order(db, current_user)
+
+
+# ----------------------------------
+# PLACE ORDER
+# ----------------------------------
+
+@app.post("/api/orders/place")
+def place_customer_order(
+    request: PlaceOrderRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    return place_order(
+        db=db,
+        user=current_user,
+        confirmation_id=request.confirmation_id,
+        high_value_approved=request.high_value_approved
+    )
+
+
+# ----------------------------------
+# TRACK ORDER
+# ----------------------------------
+
+@app.get("/api/orders/{order_id}")
+def track_customer_order(
+    order_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    return get_order_details(db, current_user, order_id)
+
+
+# ----------------------------------
+# SIMULATE ORDER STATUS
+# ----------------------------------
+
+@app.post("/api/orders/{order_id}/simulate")
+def simulate_customer_order(
+    order_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    return advance_order_status(
+        db, current_user, order_id
+    )
+
+
+# ----------------------------------
+# CANCEL ORDER
+# ----------------------------------
+
+@app.post("/api/orders/{order_id}/cancel")
+def cancel_customer_order(
+    order_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    return cancel_order(
+        db, current_user, order_id
     )

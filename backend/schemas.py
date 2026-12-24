@@ -45,3 +45,9 @@ class AddCartItemRequest(BaseModel):
 
 class UpdateCartItemRequest(BaseModel):
     quantity: int = Field(ge=1, le=50)
+
+class PlaceOrderRequest(BaseModel):
+    confirmation_id: str = Field(min_length=1)
+
+    # Required only for orders exceeding ₹2,000
+    high_value_approved: bool = False
