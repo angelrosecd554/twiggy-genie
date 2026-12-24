@@ -12,6 +12,18 @@ from .models import User
 from .schemas import EvalTokenRequest, EvalTokenResponse
 from .auth import create_access_token, get_current_user
 
+from .search import search_available_dishes
+
+from .cart import (
+    get_cart_summary,
+    add_cart_item,
+    update_cart_item,
+    remove_cart_item
+)
+
+from .schemas import AddCartItemRequest, UpdateCartItemRequest
+
+
 # Create the FastAPI application
 app = FastAPI(
     title="Twiggy Genie Commerce API",
@@ -168,3 +180,113 @@ def get_my_profile(
         "allergens": current_user.allergens,
         "budget": current_user.budget
     }
+    
+    
+    
+# ----------------------------------
+# SEARCH SAFE AND AVAILABLE DISHES
+# ----------------------------------
+
+@app.get("/api/search/dishes")
+def search_dishes(
+    cuisine: str | None = None,
+    max_price: int | None = Query(default=None, gt=0),
+    min_rating: float = Query(default=0, ge=0, le=5),
+    max_eta_minutes: int | None = Query(default=None, gt=0),
+    min_spice_level: int | None = Query(default=None, ge=1, le=5),
+    limit: int = Query(default=20, ge=1, le=50),
+
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+
+    try:
+        results = search_available_dishes(
+            db=db,
+            user=current_user,
+            cuisine=cuisine,
+            max_price=max_price,
+            min_rating=min_rating,
+            max_eta_minutes=max_eta_minutes,
+            min_spice_level=min_spice_level,
+            limit=limit
+        )
+
+        return results
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=422,
+            detail=str(error)
+        )
+
+
+
+# ----------------------------------
+# VIEW AUTHENTICATED USER CART
+# ----------------------------------
+
+@app.get("/api/cart")
+def view_cart(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+
+    return get_cart_summary(db, current_user)
+
+
+# ----------------------------------
+# ADD DISH TO CART
+# ----------------------------------
+
+@app.post("/api/cart/items")
+def add_item_to_cart(
+    request: AddCartItemRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+
+    return add_cart_item(
+        db=db,
+        user=current_user,
+        dish_id=request.dish_id,
+        quantity=request.quantity
+    )
+
+
+# ----------------------------------
+# UPDATE CART QUANTITY
+# ----------------------------------
+
+@app.patch("/api/cart/items/{dish_id}")
+def change_cart_quantity(
+    dish_id: str,
+    request: UpdateCartItemRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+
+    return update_cart_item(
+        db=db,
+        user=current_user,
+        dish_id=dish_id,
+        quantity=request.quantity
+    )
+
+
+# ----------------------------------
+# REMOVE DISH FROM CART
+# ----------------------------------
+
+@app.delete("/api/cart/items/{dish_id}")
+def delete_cart_item(
+    dish_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+
+    return remove_cart_item(
+        db=db,
+        user=current_user,
+        dish_id=dish_id
+    )

@@ -35,3 +35,13 @@ class EvalTokenRequest(BaseModel):
 
 class EvalTokenResponse(BaseModel):
     token: str
+    
+
+
+class AddCartItemRequest(BaseModel):
+    dish_id: str = Field(min_length=1)
+    quantity: int = Field(default=1, ge=1, le=50)
+
+
+class UpdateCartItemRequest(BaseModel):
+    quantity: int = Field(ge=1, le=50)
