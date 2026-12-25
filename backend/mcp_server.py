@@ -249,6 +249,7 @@ def get_mcp_user(db):
 @mcp.tool()
 def search_restaurants(
     cuisine: str | None = None,
+    restaurant_name: str | None = None,
     max_price: int | None = None,
     min_rating: float = 0,
     max_eta_minutes: int | None = None,
@@ -261,6 +262,8 @@ def search_restaurants(
     Automatically respects the user's saved diet and allergens.
     Uses the user's default budget when max_price is omitted.
     Returns only restaurants with matching safe dishes.
+    Search by a specific restaurant name when provided.
+    Use cuisine only for cuisine types, never restaurant names.
     """
 
     if limit < 1 or limit > 50:
@@ -321,6 +324,20 @@ def search_restaurants(
                     "spice_level": item["spice_level"],
                     "eta_minutes": item["eta_minutes"]
                 })
+
+        # Filter by restaurant name when requested
+        if restaurant_name:
+
+            name_query = restaurant_name.strip().casefold()
+
+            if not name_query:
+                raise ValueError("Restaurant name cannot be empty.")
+
+            grouped = {
+                restaurant_id: restaurant
+                for restaurant_id, restaurant in grouped.items()
+                if name_query in restaurant["restaurant_name"].casefold()
+            }
 
         results = sorted(
             grouped.values(),

@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Genie | Your Food Companion</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- HEADER -->
+        <header class="top-header">
+
+            <div class="brand">
+                <span class="brand-icon">✳</span>
+                <h1>genie<span>.</span></h1>
+            </div>
+
+            <div class="header-actions">
+
+                <button class="location-button" id="location-button">
+                    ⌖ <span id="user-city">Set your location</span>
+                </button>
+
+                <button class="profile-button" id="profile-button"
+                        aria-label="User profile">
+                    A
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- MAIN LAYOUT -->
+        <main class="main-layout">
+
+            <!-- LEFT SIDEBAR -->
+            <aside class="sidebar">
+
+                <button class="new-chat-button" id="new-chat-button">
+                    ＋ New conversation
+                </button>
+
+                <nav class="navigation">
+
+                    <p class="nav-heading">EXPLORE</p>
+
+                    <a href="#chat" class="nav-link active">
+                        ✧ Genie Chat
+                    </a>
+
+                    <a href="#discover" class="nav-link">
+                        ⌕ Discover food
+                    </a>
+
+                    <p class="nav-heading">YOUR SPACE</p>
+
+                    <a href="#orders" class="nav-link">
+                        ▤ My orders
+                    </a>
+
+                    <a href="#favourites" class="nav-link">
+                        ♡ Favourites
+                    </a>
+
+                    <a href="#preferences" class="nav-link">
+                        ⚙ Preferences
+                    </a>
+
+                </nav>
+
+                <div class="sidebar-profile">
+
+                    <div class="avatar">A</div>
+
+                    <div class="profile-info">
+                        <strong>Welcome!</strong>
+                        <span>Your food journey starts here.</span>
+                    </div>
+
+                </div>
+
+            </aside>
+
+
+            <!-- CENTRE CHAT SECTION -->
+            <section class="chat-section" id="chat">
+
+                <div class="chat-header">
+
+                    <div>
+                        <span class="online-indicator"></span>
+                        Genie is ready
+                    </div>
+
+                    <span class="assistant-label">
+                        YOUR FOOD COMPANION
+                    </span>
+
+                </div>
+
+
+                <!-- CONVERSATION AREA -->
+                <div class="conversation" id="conversation">
+
+                    <div class="welcome-content">
+
+                        <div class="welcome-icon">✳</div>
+
+                        <p class="welcome-label">
+                            GOOD FOOD, BETTER DAYS
+                        </p>
+
+                        <h2>
+                            What are you craving <span>today?</span>
+                        </h2>
+
+                        <p class="welcome-description">
+                            Tell me what sounds good. I'll help you
+                            find something that fits your taste,
+                            budget and schedule.
+                        </p>
+
+
+                        <!-- SUGGESTED PROMPTS -->
+                        <div class="suggestion-area">
+
+                            <p>HERE ARE A FEW WAYS TO START</p>
+
+                            <div class="suggestion-buttons">
+
+                                <button class="suggestion-chip"
+                                    data-prompt="Find vegetarian food under 300 rupees">
+                                    🌿 Vegetarian under ₹300
+                                </button>
+
+                                <button class="suggestion-chip"
+                                    data-prompt="Find something spicy">
+                                    🌶 Something spicy
+                                </button>
+
+                                <button class="suggestion-chip"
+                                    data-prompt="Find food that arrives within 30 minutes">
+                                    ⚡ Quick delivery
+                                </button>
+
+                                <button class="suggestion-chip"
+                                    data-prompt="Find food without peanuts">
+                                    🥗 Peanut-free options
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- MESSAGE INPUT -->
+                <form class="chat-composer" id="chat-form">
+
+                    <textarea
+                        id="message-input"
+                        placeholder="Tell Genie what you're craving..."
+                        rows="1"
+                        aria-label="Message Genie">
+                    </textarea>
+
+                    <button type="submit" id="send-button"
+                            aria-label="Send message">
+                        ↑
+                    </button>
+
+                    <p class="composer-note">
+                        Review your order before confirming.
+                    </p>
+
+                </form>
+
+            </section>
+
+
+            <!-- RIGHT CART PANEL -->
+            <aside class="cart-panel" id="cart-panel">
+
+                <div class="cart-header">
+
+                    <div>
+                        <p class="cart-eyebrow">YOUR SELECTION</p>
+                        <h2>Your cart</h2>
+                    </div>
+
+                    <span class="cart-count" id="cart-count">0</span>
+
+                </div>
+
+
+                <!-- CART ITEMS -->
+                <div class="cart-content" id="cart-items">
+
+                    <div class="empty-cart" id="empty-cart">
+
+                        <div class="empty-cart-icon">♧</div>
+
+                        <h3>Your cart is waiting</h3>
+
+                        <p>
+                            When you find something delicious,
+                            it'll appear here.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CART TOTAL -->
+                <div class="cart-summary">
+
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <strong id="cart-subtotal">₹0</strong>
+                    </div>
+
+                    <div class="summary-row">
+                        <span>Delivery fee</span>
+                        <span id="delivery-fee">Calculated later</span>
+                    </div>
+
+                    <div class="summary-total">
+                        <span>Estimated total</span>
+                        <strong id="cart-total">₹0</strong>
+                    </div>
+
+                    <button class="checkout-button"
+                            id="checkout-button"
+                            disabled>
+                        Review your order →
+                    </button>
+
+                    <p class="checkout-note">
+                        You'll review everything before placing your order.
+                    </p>
+
+                </div>
+
+            </aside>
+
+        </main>
+
+    </div>
+
+
+    <!-- ACCESSIBILITY STATUS -->
+    <div id="app-status"
+         class="visually-hidden"
+         role="status"
+         aria-live="polite">
+    </div>
+
+</body>
+</html>

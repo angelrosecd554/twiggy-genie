@@ -1,5 +1,5 @@
 
-from fastapi import FastAPI, Depends, HTTPException, Query
+from fastapi import FastAPI, Depends, HTTPException, Query, Request
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
@@ -39,6 +39,14 @@ from collections.abc import AsyncIterator
 
 from .mcp_server import mcp
 
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+
+from .schemas import ChatRequest, ChatResponse
+from .agent import run_genie_chat
+import logging
+
+
 # Create MCP Streamable HTTP application
 mcp_http_app = mcp.streamable_http_app()
 
@@ -49,9 +57,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     async with mcp.session_manager.run():
         yield
-        
-        
-        
+
+
 # Create the FastAPI application
 app = FastAPI(
     title="Twiggy Genie Commerce API",
@@ -59,6 +66,7 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan
 )
+
 
 
 # Health check
@@ -249,7 +257,84 @@ def search_dishes(
             detail=str(error)
         )
 
+# ----------------------------------
+# GEMINI AI CHAT ENDPOINT
+# ----------------------------------
 
+@app.post("/api/chat", response_model=ChatResponse)
+async def chat_with_genie(
+    payload: ChatRequest,
+    request: Request,
+    current_user: User = Depends(get_current_user)
+):
+
+    # Extract the authenticated JWT
+    authorization = request.headers.get("Authorization", "")
+
+    scheme, _, access_token = authorization.partition(" ")
+
+    if scheme.lower() != "bearer" or not access_token.strip():
+
+        raise HTTPException(
+            status_code=401,
+            detail="Authentication token is missing."
+        )
+
+
+    # Build verified user profile context
+    profile = {
+        "city": current_user.city,
+        "diet": current_user.diet,
+        "allergens": current_user.allergens or [],
+        "budget": current_user.budget
+    }
+
+
+    # Convert conversation history into dictionaries
+    history = [
+        message.model_dump()
+        for message in payload.history
+    ]
+
+
+    # Find the mounted MCP endpoint
+    mcp_url = (
+        f"{str(request.base_url).rstrip('/')}/mcp"
+    )
+
+
+    try:
+
+        result = await run_genie_chat(
+
+            access_token=access_token.strip(),
+
+            message=payload.message,
+
+            profile=profile,
+
+            mcp_url=mcp_url,
+
+            history=history
+
+        )
+
+        return ChatResponse(**result)
+
+
+    except Exception:
+
+        logging.exception(
+            "Gemini chat request failed."
+        )
+
+        raise HTTPException(
+            status_code=502,
+            detail=(
+                "Genie couldn't process your message. "
+                "Please try again."
+            )
+        )
 
 # ----------------------------------
 # VIEW AUTHENTICATED USER CART
@@ -395,5 +480,23 @@ def cancel_customer_order(
     )
 
 
-# Mount MCP application AFTER all REST API routes
+
+# ==================================
+# FRONTEND STATIC HOSTING
+# ==================================
+
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+
+app.mount(
+    "/app",
+    StaticFiles(directory=str(FRONTEND_DIR), html=True),
+    name="frontend"
+)
+
+
+# ==================================
+# MCP STREAMABLE HTTP MOUNT
+# ==================================
+
+# This must remain the final mount
 app.mount("/", mcp_http_app)

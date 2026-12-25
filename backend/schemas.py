@@ -35,7 +35,7 @@ class EvalTokenRequest(BaseModel):
 
 class EvalTokenResponse(BaseModel):
     token: str
-    
+
 
 
 class AddCartItemRequest(BaseModel):
@@ -51,3 +51,61 @@ class PlaceOrderRequest(BaseModel):
 
     # Required only for orders exceeding ₹2,000
     high_value_approved: bool = False
+
+
+# ----------------------------------
+# GEMINI CHAT SCHEMAS
+# ----------------------------------
+
+class ChatMessage(BaseModel):
+
+    role: Literal["user", "assistant"]
+
+    content: str = Field(
+        min_length=1,
+        max_length=4000
+    )
+
+
+class ChatRequest(BaseModel):
+
+    message: str = Field(
+        min_length=1,
+        max_length=2000
+    )
+
+    history: list[ChatMessage] = Field(
+        default_factory=list,
+        max_length=12
+    )
+
+    @field_validator("message")
+    @classmethod
+    def clean_message(cls, value):
+
+        value = value.strip()
+
+        if not value:
+            raise ValueError("Message cannot be empty.")
+
+        return value
+
+
+class ChatToolActivity(BaseModel):
+
+    name: str
+
+    status: Literal["success", "error", "blocked"]
+
+
+class ChatResponse(BaseModel):
+
+    reply: str
+
+    tool_calls: list[ChatToolActivity] = Field(
+        default_factory=list
+    )
+
+    recommendations: list[dict] = Field(
+        default_factory=list
+    )

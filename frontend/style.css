@@ -1,0 +1,1933 @@
+
+/* =========================================
+   TWIGGY GENIE
+   DESIGN SYSTEM: WARM UTILITY
+========================================= */
+
+
+/* ---------- 1. DESIGN VARIABLES ---------- */
+
+:root {
+
+    /* Brand colours */
+    --forest-green: #176B4D;
+    --forest-dark: #10533B;
+
+    --warm-ivory: #FAF8F3;
+    --white: #FFFFFF;
+
+    --deep-charcoal: #202822;
+    --secondary-text: #737D74;
+
+    --terracotta: #AC460D;
+    --soft-sage: #E7F3EC;
+
+    --border-color: #E9E8E1;
+    --error-red: #B42318;
+
+    /* Typography */
+    --font-primary: 'Plus Jakarta Sans', sans-serif;
+
+    /* Spacing */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-7: 48px;
+    --space-8: 64px;
+
+    /* Borders */
+    --radius-small: 8px;
+    --radius-medium: 14px;
+    --radius-large: 18px;
+    --radius-xl: 24px;
+
+    /* Shadows */
+    --shadow-card: 0 4px 20px rgba(32, 40, 34, 0.04);
+    --shadow-soft: 0 8px 28px rgba(32, 40, 34, 0.06);
+
+    /* Interaction */
+    --transition: 160ms ease;
+}
+
+
+/* ---------- 2. RESET AND GLOBAL STYLES ---------- */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--warm-ivory);
+    color: var(--deep-charcoal);
+    font-family: var(--font-primary);
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+button,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid rgba(23, 107, 77, 0.35);
+    outline-offset: 3px;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+
+/* ---------- 3. MAIN APPLICATION ---------- */
+
+.app-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* ---------- 4. TOP HEADER ---------- */
+
+.top-header {
+    height: 76px;
+    padding: 0 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background: var(--white);
+    border-bottom: 1px solid var(--border-color);
+
+    position: relative;
+    z-index: 10;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.brand-icon {
+    width: 34px;
+    height: 34px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 11px;
+    background: var(--soft-sage);
+    color: var(--forest-green);
+
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.brand h1 {
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -1.4px;
+    color: var(--forest-green);
+}
+
+.brand h1 span {
+    color: var(--terracotta);
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.location-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 9px 14px;
+
+    background: var(--warm-ivory);
+    border: 1px solid var(--border-color);
+    border-radius: 30px;
+
+    color: var(--deep-charcoal);
+    font-size: 13px;
+    font-weight: 600;
+
+    transition: var(--transition);
+}
+
+.location-button:hover {
+    border-color: var(--forest-green);
+    background: var(--soft-sage);
+}
+
+.profile-button {
+    width: 39px;
+    height: 39px;
+
+    display: grid;
+    place-items: center;
+
+    background: var(--forest-green);
+    color: var(--white);
+
+    border: none;
+    border-radius: 50%;
+
+    font-weight: 700;
+    transition: var(--transition);
+}
+
+.profile-button:hover {
+    background: var(--forest-dark);
+    transform: translateY(-2px);
+}
+
+
+/* ---------- 5. THREE-PANEL MAIN LAYOUT ---------- */
+
+.main-layout {
+    flex: 1;
+    min-height: 0;
+
+    display: grid;
+
+    grid-template-columns:
+        235px
+        minmax(0, 1fr)
+        325px;
+}
+
+
+/* ---------- 6. LEFT SIDEBAR ---------- */
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+
+    padding: 26px 18px;
+
+    background: #F2F2EA;
+    border-right: 1px solid var(--border-color);
+}
+
+.new-chat-button {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    padding: 12px;
+
+    background: var(--forest-green);
+    color: var(--white);
+
+    border: none;
+    border-radius: var(--radius-medium);
+
+    font-size: 13px;
+    font-weight: 600;
+
+    box-shadow: 0 4px 12px rgba(23, 107, 77, 0.15);
+
+    transition: var(--transition);
+}
+
+.new-chat-button:hover {
+    background: var(--forest-dark);
+    transform: translateY(-2px);
+}
+
+.new-chat-button span {
+    font-size: 20px;
+}
+
+.navigation {
+    margin-top: 36px;
+}
+
+.nav-heading {
+    margin: 22px 10px 12px;
+
+    color: #899188;
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    margin-bottom: 5px;
+    padding: 11px 13px;
+
+    color: #68736A;
+
+    border-radius: var(--radius-small);
+
+    font-size: 13px;
+    font-weight: 500;
+
+    transition: var(--transition);
+}
+
+.nav-link span {
+    font-size: 17px;
+}
+
+.nav-link:hover {
+    color: var(--forest-green);
+    background: rgba(231, 243, 236, 0.8);
+}
+
+.nav-link.active {
+    color: var(--forest-green);
+    background: var(--soft-sage);
+    font-weight: 700;
+}
+
+.sidebar-profile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    margin-top: auto;
+    padding-top: 20px;
+
+    border-top: 1px solid #DFE1D8;
+}
+
+.avatar {
+    width: 38px;
+    height: 38px;
+
+    display: grid;
+    place-items: center;
+
+    background: #E9D9C8;
+    color: var(--terracotta);
+
+    border-radius: 50%;
+
+    font-weight: 700;
+}
+
+.profile-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    min-width: 0;
+}
+
+.profile-info strong {
+    font-size: 12px;
+}
+
+.profile-info span {
+    color: var(--secondary-text);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+
+/* ---------- 7. CHAT SECTION ---------- */
+
+.chat-section {
+    min-width: 0;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    background: var(--warm-ivory);
+}
+
+.chat-header {
+    min-height: 61px;
+
+    padding: 0 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background: rgba(255, 255, 255, 0.65);
+    border-bottom: 1px solid var(--border-color);
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.online-indicator {
+    width: 8px;
+    height: 8px;
+
+    display: inline-block;
+
+    margin-right: 7px;
+
+    background: #36A66B;
+    border-radius: 50%;
+}
+
+.assistant-label {
+    color: #939B92;
+
+    font-size: 9px;
+    letter-spacing: 1.3px;
+    font-weight: 700;
+}
+
+
+/* ---------- 8. CONVERSATION AREA ---------- */
+
+.conversation {
+    flex: 1;
+    min-height: 0;
+
+    overflow-y: auto;
+
+    padding: 38px 40px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.welcome-content {
+    width: 100%;
+    max-width: 650px;
+
+    margin: auto;
+
+    text-align: center;
+}
+
+.welcome-icon {
+    width: 65px;
+    height: 65px;
+
+    display: grid;
+    place-items: center;
+
+    margin: 0 auto 25px;
+
+    background: var(--soft-sage);
+    color: var(--forest-green);
+
+    border-radius: 23px;
+
+    font-size: 37px;
+}
+
+.welcome-label {
+    margin-bottom: 13px;
+
+    color: var(--forest-green);
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.welcome-content h2 {
+    max-width: 600px;
+
+    margin: 0 auto;
+
+    color: var(--deep-charcoal);
+
+    font-size: clamp(30px, 3.2vw, 43px);
+    line-height: 1.22;
+
+    letter-spacing: -1.7px;
+    font-weight: 700;
+}
+
+.welcome-content h2 span {
+    color: var(--forest-green);
+}
+
+.welcome-description {
+    max-width: 460px;
+
+    margin: 18px auto 30px;
+
+    color: var(--secondary-text);
+
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+
+/* ---------- 9. SUGGESTED PROMPTS ---------- */
+
+.suggestion-area {
+    margin-top: 32px;
+}
+
+.suggestion-area > p {
+    margin-bottom: 16px;
+
+    color: #929A90;
+
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+}
+
+.suggestion-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.suggestion-chip {
+    padding: 11px 15px;
+
+    background: var(--white);
+    border: 1px solid var(--border-color);
+    border-radius: 30px;
+
+    color: #556258;
+
+    font-size: 12px;
+    font-weight: 500;
+
+    transition: var(--transition);
+}
+
+.suggestion-chip:hover {
+    border-color: var(--forest-green);
+    color: var(--forest-green);
+    background: var(--soft-sage);
+
+    transform: translateY(-2px);
+}
+
+
+/* ---------- 10. CHAT COMPOSER ---------- */
+
+.chat-composer {
+    width: calc(100% - 60px);
+    max-width: 680px;
+
+    margin: 0 auto 25px;
+    padding: 13px 14px;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 46px;
+    gap: 8px;
+
+    background: var(--white);
+
+    border: 1px solid #E3E5DE;
+    border-radius: var(--radius-large);
+
+    box-shadow: var(--shadow-card);
+
+    transition: var(--transition);
+}
+
+.chat-composer:focus-within {
+    border-color: var(--forest-green);
+    box-shadow: 0 0 0 3px rgba(23, 107, 77, 0.08);
+}
+
+.chat-composer textarea {
+    width: 100%;
+    min-height: 42px;
+    max-height: 120px;
+
+    padding: 10px 6px;
+
+    resize: vertical;
+
+    border: none;
+    outline: none;
+
+    background: transparent;
+    color: var(--deep-charcoal);
+
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.chat-composer textarea::placeholder {
+    color: #A2AAA1;
+}
+
+.chat-composer button {
+    width: 44px;
+    height: 44px;
+
+    align-self: center;
+
+    background: var(--forest-green);
+    color: var(--white);
+
+    border: none;
+    border-radius: 13px;
+
+    font-size: 24px;
+
+    transition: var(--transition);
+}
+
+.chat-composer button:hover:not(:disabled) {
+    background: var(--forest-dark);
+    transform: translateY(-2px);
+}
+
+.composer-note {
+    grid-column: 1 / -1;
+
+    padding-left: 4px;
+
+    color: #A0A69F;
+    font-size: 10px;
+}
+
+
+/* ---------- 11. RIGHT CART PANEL ---------- */
+
+.cart-panel {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 25px 21px;
+
+    background: var(--white);
+    border-left: 1px solid var(--border-color);
+}
+
+.cart-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding-bottom: 21px;
+
+    border-bottom: 1px solid var(--border-color);
+}
+
+.cart-eyebrow {
+    margin-bottom: 4px;
+
+    color: #9AA198;
+
+    font-size: 9px;
+    letter-spacing: 1.4px;
+    font-weight: 700;
+}
+
+.cart-header h2 {
+    font-size: 21px;
+    letter-spacing: -0.5px;
+}
+
+.cart-count {
+    width: 29px;
+    height: 29px;
+
+    display: grid;
+    place-items: center;
+
+    background: var(--soft-sage);
+    color: var(--forest-green);
+
+    border-radius: 50%;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+
+/* ---------- 12. CART CONTENT ---------- */
+
+.cart-content {
+    flex: 1;
+    min-height: 0;
+
+    padding-top: 20px;
+
+    overflow-y: auto;
+}
+
+.empty-cart {
+    min-height: 250px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    text-align: center;
+}
+
+.empty-cart-icon {
+    width: 61px;
+    height: 61px;
+
+    display: grid;
+    place-items: center;
+
+    margin-bottom: 17px;
+
+    background: var(--warm-ivory);
+    color: var(--forest-green);
+
+    border-radius: 50%;
+
+    font-size: 30px;
+}
+
+.empty-cart h3 {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.empty-cart p {
+    max-width: 210px;
+
+    margin-top: 8px;
+
+    color: var(--secondary-text);
+
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+
+/* ---------- 13. CART SUMMARY ---------- */
+
+.cart-summary {
+    padding-top: 20px;
+
+    border-top: 1px solid var(--border-color);
+}
+
+.summary-row,
+.summary-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 12px;
+
+    font-size: 12px;
+}
+
+.summary-row span {
+    color: var(--secondary-text);
+}
+
+.summary-row strong {
+    font-weight: 600;
+}
+
+.summary-total {
+    padding-top: 15px;
+
+    border-top: 1px dashed var(--border-color);
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.summary-total strong {
+    color: var(--forest-green);
+    font-size: 22px;
+}
+
+.checkout-button {
+    width: 100%;
+
+    min-height: 48px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-top: 16px;
+    padding: 0 18px;
+
+    background: var(--forest-green);
+    color: var(--white);
+
+    border: none;
+    border-radius: var(--radius-medium);
+
+    font-size: 13px;
+    font-weight: 600;
+
+    transition: var(--transition);
+}
+
+.checkout-button:hover:not(:disabled) {
+    background: var(--forest-dark);
+    transform: translateY(-2px);
+
+    box-shadow: 0 5px 15px rgba(23, 107, 77, 0.18);
+}
+
+.checkout-note {
+    margin-top: 12px;
+
+    text-align: center;
+
+    color: #9BA29A;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+
+/* ---------- 14. SCROLLBAR DESIGN ---------- */
+
+.conversation::-webkit-scrollbar,
+.cart-content::-webkit-scrollbar {
+    width: 5px;
+}
+
+.conversation::-webkit-scrollbar-thumb,
+.cart-content::-webkit-scrollbar-thumb {
+    background: #DCE2D9;
+    border-radius: 10px;
+}
+
+
+/* ---------- 15. FUTURE CHAT AND FOOD COMPONENTS ---------- */
+
+/* Chat messages */
+
+.message {
+    width: 100%;
+    max-width: 650px;
+    margin-bottom: 20px;
+    animation: fade-in 180ms ease;
+}
+
+.message-bubble {
+    display: inline-block;
+    max-width: 85%;
+
+    padding: 13px 17px;
+
+    border-radius: 15px;
+
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.user-message .message-bubble {
+    margin-left: auto;
+
+    display: block;
+    width: fit-content;
+
+    background: var(--soft-sage);
+    color: var(--deep-charcoal);
+
+    border-bottom-right-radius: 4px;
+}
+
+.genie-message .message-bubble {
+    background: var(--white);
+    border: 1px solid var(--border-color);
+
+    border-bottom-left-radius: 4px;
+}
+
+
+/* Food recommendation cards */
+
+.food-card {
+    padding: 15px;
+
+    background: var(--white);
+
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-medium);
+
+    box-shadow: var(--shadow-card);
+
+    transition: var(--transition);
+}
+
+.food-card:hover {
+    box-shadow: var(--shadow-soft);
+    transform: translateY(-2px);
+}
+
+.food-card h3 {
+    font-size: 14px;
+}
+
+.food-card p {
+    color: var(--secondary-text);
+    font-size: 12px;
+}
+
+.food-card .food-price {
+    color: var(--forest-green);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+
+/* Tool activity trace */
+
+.tool-trace {
+    padding: 12px 15px;
+
+    background: #F1F5F1;
+    border: 1px solid #DCE8DE;
+
+    border-radius: var(--radius-small);
+
+    color: var(--forest-green);
+    font-size: 11px;
+}
+
+
+/* Cart item cards */
+
+.cart-item {
+    padding: 14px 0;
+
+    border-bottom: 1px solid var(--border-color);
+}
+
+.cart-item h4 {
+    font-size: 12px;
+}
+
+.cart-item p {
+    margin-top: 3px;
+
+    color: var(--secondary-text);
+    font-size: 11px;
+}
+
+
+/* ---------- 16. ANIMATIONS ---------- */
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* ---------- 17. TABLET RESPONSIVENESS ---------- */
+
+@media (max-width: 1100px) {
+
+    .main-layout {
+        grid-template-columns:
+            200px
+            minmax(0, 1fr)
+            280px;
+    }
+
+    .sidebar {
+        padding: 22px 13px;
+    }
+
+    .cart-panel {
+        padding: 22px 15px;
+    }
+
+    .conversation {
+        padding: 30px 22px;
+    }
+
+}
+
+
+/* ---------- 18. SMALLER SCREENS ---------- */
+
+@media (max-width: 850px) {
+
+    .main-layout {
+        grid-template-columns: 190px minmax(0, 1fr);
+    }
+
+    .cart-panel {
+        grid-column: 1 / -1;
+        border-left: none;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .cart-content {
+        max-height: 300px;
+    }
+
+}
+
+
+/* ---------- 19. MOBILE RESPONSIVENESS ---------- */
+
+@media (max-width: 600px) {
+
+    .top-header {
+        height: 65px;
+        padding: 0 17px;
+    }
+
+    .brand h1 {
+        font-size: 23px;
+    }
+
+    .location-button {
+        padding: 8px 10px;
+        font-size: 11px;
+    }
+
+    .main-layout {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .sidebar {
+        display: none;
+    }
+
+    .chat-section {
+        min-height: 620px;
+    }
+
+    .chat-header {
+        min-height: 52px;
+        padding: 0 18px;
+    }
+
+    .assistant-label {
+        font-size: 8px;
+    }
+
+    .conversation {
+        min-height: 430px;
+        padding: 30px 17px;
+    }
+
+    .welcome-content h2 {
+        font-size: 32px;
+    }
+
+    .welcome-description {
+        font-size: 13px;
+    }
+
+    .suggestion-buttons {
+        gap: 8px;
+    }
+
+    .suggestion-chip {
+        font-size: 11px;
+        padding: 10px 12px;
+    }
+
+    .chat-composer {
+        width: calc(100% - 28px);
+        margin-bottom: 18px;
+    }
+
+    .cart-panel {
+        display: none;
+    }
+
+}
+
+
+/* ---------- 20. REDUCED MOTION ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+
+}
+
+
+
+/* =========================================
+   TWIGGY GENIE
+   PREMIUM FOOD RECOMMENDATION CARDS
+========================================= */
+
+
+/* ---------- RESULTS HEADING ---------- */
+
+.search-result-list {
+    width: 100%;
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.results-heading {
+    margin: 12px 0 4px;
+}
+
+.results-heading h3 {
+    font-size: 18px;
+    color: var(--deep-charcoal);
+    letter-spacing: -0.4px;
+}
+
+.results-heading p {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--secondary-text);
+}
+
+
+/* ---------- FOOD CARD ---------- */
+
+.food-card {
+    display: grid;
+    grid-template-columns: 122px minmax(0, 1fr);
+    gap: 16px;
+
+    width: 100%;
+    padding: 14px;
+
+    background: var(--white);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-large);
+
+    box-shadow: var(--shadow-card);
+
+    transition:
+        transform 180ms ease,
+        box-shadow 180ms ease,
+        border-color 180ms ease;
+}
+
+.food-card:hover {
+    transform: translateY(-3px);
+    border-color: #C7DDD0;
+    box-shadow: var(--shadow-soft);
+}
+
+
+/* ---------- FOOD VISUAL ---------- */
+
+.food-card-media {
+    min-height: 165px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    position: relative;
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            circle at 30% 25%,
+            #FFFFFF 0%,
+            #F4EDE0 48%,
+            #E7F3EC 100%
+        );
+
+    border-radius: var(--radius-medium);
+}
+
+.food-card-emoji {
+    font-size: 65px;
+
+    filter: drop-shadow(
+        0 8px 10px rgba(32, 40, 34, 0.12)
+    );
+
+    transition: transform 200ms ease;
+}
+
+.food-card:hover .food-card-emoji {
+    transform: scale(1.09);
+}
+
+.food-card-image-label {
+    position: absolute;
+    bottom: 10px;
+
+    padding: 5px 9px;
+
+    background: rgba(255, 255, 255, 0.8);
+    color: var(--forest-green);
+
+    border-radius: 20px;
+
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+
+/* ---------- FOOD INFORMATION ---------- */
+
+.food-card-content {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.food-card-top {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+}
+
+.food-type-badge {
+    padding: 5px 9px;
+
+    background: var(--soft-sage);
+    color: var(--forest-green);
+
+    border-radius: 20px;
+
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.food-rating {
+    color: #996015;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.food-card-title {
+    margin-top: 10px;
+
+    color: var(--deep-charcoal);
+
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.food-card-restaurant {
+    margin-top: 3px;
+
+    color: var(--secondary-text);
+    font-size: 11px;
+}
+
+
+/* ---------- PRICE ---------- */
+
+.food-card-price-row {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+
+    margin-top: 11px;
+}
+
+.food-card-price {
+    color: var(--forest-green);
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.restaurant-rating {
+    color: #737D74;
+    font-size: 10px;
+}
+
+
+/* ---------- FOOD DETAILS ---------- */
+
+.food-card-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    margin-top: 9px;
+}
+
+.food-meta-item {
+    color: #68746B;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.food-allergen-info {
+    margin-top: 10px;
+
+    color: #737D74;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.food-eta-note {
+    margin-top: 4px;
+
+    color: #999F97;
+    font-size: 9px;
+}
+
+
+/* ---------- ADD BUTTON ---------- */
+
+.food-add-button {
+    width: 100%;
+    min-height: 43px;
+
+    margin-top: 13px;
+    padding: 10px 15px;
+
+    background: var(--forest-green);
+    color: var(--white);
+
+    border: none;
+    border-radius: 10px;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    transition:
+        background 160ms ease,
+        transform 160ms ease;
+}
+
+.food-add-button:hover:not(:disabled) {
+    background: var(--forest-dark);
+    transform: translateY(-1px);
+}
+
+.food-add-button:disabled {
+    opacity: 0.65;
+}
+
+
+/* ---------- SMALL SCREEN CARD LAYOUT ---------- */
+
+@media (max-width: 600px) {
+
+    .search-result-list {
+        width: 100%;
+    }
+
+    .food-card {
+        grid-template-columns: 88px minmax(0, 1fr);
+        gap: 11px;
+        padding: 10px;
+    }
+
+    .food-card-media {
+        min-height: 150px;
+    }
+
+    .food-card-emoji {
+        font-size: 45px;
+    }
+
+    .food-card-title {
+        font-size: 13px;
+    }
+
+    .food-card-price {
+        font-size: 18px;
+    }
+
+    .food-card-meta {
+        gap: 6px;
+    }
+
+    .food-meta-item {
+        font-size: 9px;
+    }
+
+    .restaurant-rating {
+        font-size: 9px;
+    }
+
+}
+
+
+/* =========================================
+   GENIE TOAST NOTIFICATIONS
+========================================= */
+
+.toast-container {
+    position: fixed;
+    top: 92px;
+    right: 25px;
+
+    z-index: 9999;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    width: min(360px, calc(100vw - 30px));
+
+    pointer-events: none;
+}
+
+.toast-message {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 15px 17px;
+
+    background: #FFFFFF;
+
+    border: 1px solid #DCE8DE;
+    border-left: 4px solid var(--forest-green);
+
+    border-radius: 12px;
+
+    box-shadow: 0 8px 28px rgba(32, 40, 34, 0.12);
+
+    color: var(--deep-charcoal);
+
+    font-size: 12px;
+    font-weight: 600;
+
+    animation: toast-enter 180ms ease both;
+
+    transition:
+        opacity 180ms ease,
+        transform 180ms ease;
+}
+
+.toast-icon {
+    width: 25px;
+    height: 25px;
+
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    background: var(--soft-sage);
+    color: var(--forest-green);
+
+    border-radius: 50%;
+
+    font-weight: 800;
+}
+
+.toast-text {
+    line-height: 1.5;
+}
+
+.toast-error {
+    border-left-color: var(--error-red);
+    border-color: #F0CECA;
+}
+
+.toast-error .toast-icon {
+    background: #FCE8E6;
+    color: var(--error-red);
+}
+
+.toast-hide {
+    opacity: 0;
+    transform: translateX(15px);
+}
+
+@keyframes toast-enter {
+
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+
+@media (max-width: 600px) {
+
+    .toast-container {
+        top: 75px;
+        right: 15px;
+    }
+
+}
+
+/* ---------- GENIE CHECKOUT MODAL ---------- */
+
+.checkout-dialog {
+    width: min(480px, calc(100% - 32px));
+    max-width: none;
+    max-height: 85vh;
+
+    padding: 0;
+    border: 1px solid #e7eee8;
+    border-radius: 20px;
+
+    background: #FAF8F3;
+    color: #202822;
+
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.18);
+
+    overflow-y: auto;
+}
+
+.checkout-dialog::backdrop {
+    background: rgba(20, 35, 27, 0.58);
+    backdrop-filter: blur(4px);
+}
+
+.checkout-modal-content {
+    padding: 28px;
+}
+
+
+/* Header */
+
+.checkout-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+
+    margin-bottom: 16px;
+}
+
+.checkout-modal-eyebrow {
+    display: block;
+
+    margin-bottom: 8px;
+
+    color: #176B4D;
+
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+}
+
+.checkout-modal-title {
+    margin: 0;
+
+    color: #202822;
+
+    font-size: 23px;
+    font-weight: 750;
+}
+
+.checkout-modal-close {
+    width: 36px;
+    height: 36px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: #E7F3EC;
+    color: #176B4D;
+
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.checkout-modal-close:hover {
+    background: #d5eadd;
+}
+
+
+/* Description */
+
+.checkout-modal-description {
+    margin: 0 0 22px;
+
+    color: #68736b;
+
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+
+/* Restaurant */
+
+.checkout-restaurant {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    padding: 14px;
+
+    border-radius: 12px;
+    background: #E7F3EC;
+
+    margin-bottom: 18px;
+}
+
+.checkout-restaurant span {
+    color: #176B4D;
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.checkout-restaurant strong {
+    color: #202822;
+    font-size: 15px;
+}
+
+
+/* Items */
+
+.checkout-item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+
+    margin-bottom: 20px;
+}
+
+.checkout-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+
+    color: #4d594f;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.checkout-item-row strong {
+    color: #202822;
+    white-space: nowrap;
+}
+
+
+/* Total */
+
+.checkout-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding-top: 17px;
+
+    border-top: 1px solid #dfe6df;
+}
+
+.checkout-total-row span {
+    color: #202822;
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.checkout-total-row strong {
+    color: #176B4D;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+
+/* Notes */
+
+.checkout-modal-note {
+    margin: 14px 0 6px;
+
+    color: #68736b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.checkout-modal-expiry {
+    margin: 0 0 20px;
+
+    color: #AC460D;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+
+/* Actions */
+
+.checkout-modal-actions {
+    display: flex;
+    gap: 12px;
+
+    margin-top: 22px;
+}
+
+.checkout-modal-actions button {
+    min-height: 46px;
+
+    padding: 0 16px;
+
+    border-radius: 11px;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: background 150ms ease, transform 150ms ease;
+}
+
+.checkout-cancel-button {
+    flex: 1;
+
+    border: 1px solid #dce4dd;
+
+    background: #ffffff;
+    color: #202822;
+}
+
+.checkout-cancel-button:hover {
+    background: #eef3ef;
+}
+
+.checkout-confirm-button {
+    flex: 1.3;
+
+    border: none;
+
+    background: #176B4D;
+    color: #ffffff;
+}
+
+.checkout-confirm-button:hover {
+    background: #11543c;
+}
+
+.checkout-warning-button {
+    background: #AC460D;
+}
+
+.checkout-warning-button:hover {
+    background: #873707;
+}
+
+.checkout-modal-actions button:active {
+    transform: scale(0.98);
+}
+
+
+/* Mobile */
+
+@media (max-width: 480px) {
+
+    .checkout-modal-content {
+        padding: 22px;
+    }
+
+    .checkout-modal-title {
+        font-size: 20px;
+    }
+
+    .checkout-modal-actions {
+        flex-direction: column-reverse;
+    }
+
+    .checkout-modal-actions button {
+        width: 100%;
+    }
+
+}
+
+
+/* ---------- RESTAURANT RECOMMENDATION CARDS ---------- */
+
+.restaurant-recommendation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    margin-top: 16px;
+}
+
+.restaurant-result-card {
+    padding: 18px;
+    border: 1px solid #e5ebe6;
+    border-radius: 16px;
+    background: #ffffff;
+    transition: box-shadow 180ms ease, transform 180ms ease;
+}
+
+.restaurant-result-card:hover {
+    box-shadow: 0 6px 20px rgba(32, 40, 34, 0.07);
+    transform: translateY(-2px);
+}
+
+
+/* Restaurant information */
+
+.restaurant-result-header {
+    padding-bottom: 14px;
+}
+
+.restaurant-result-title {
+    margin: 0 0 5px;
+    color: #202822;
+    font-size: 17px;
+    font-weight: 750;
+}
+
+.restaurant-result-cuisine {
+    margin: 0 0 10px;
+    color: #68736b;
+    font-size: 13px;
+}
+
+.restaurant-result-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    font-size: 12px;
+}
+
+
+/* Dish list */
+
+.restaurant-dish-list {
+    border-top: 1px solid #edf0ed;
+}
+
+.restaurant-dish-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #edf0ed;
+}
+
+.restaurant-dish-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.restaurant-dish-info {
+    min-width: 0;
+}
+
+.restaurant-dish-name {
+    margin: 0 0 5px;
+    color: #202822;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.restaurant-dish-details {
+    margin: 0;
+    color: #68736b;
+    font-size: 12px;
+}
+
+
+/* Price and add button */
+
+.restaurant-dish-action {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 9px;
+    flex-shrink: 0;
+}
+
+.restaurant-dish-price {
+    color: #202822;
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.restaurant-dish-action .food-add-button {
+    min-width: 75px;
+}
+
+
+/* Mobile layout */
+
+@media (max-width: 480px) {
+
+    .restaurant-result-card {
+        padding: 14px;
+    }
+
+    .restaurant-dish-row {
+        align-items: flex-start;
+    }
+
+}
