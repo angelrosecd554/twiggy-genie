@@ -34,13 +34,30 @@ from .orders import (
 
 from .schemas import PlaceOrderRequest
 
+from contextlib import asynccontextmanager
+from collections.abc import AsyncIterator
+
+from .mcp_server import mcp
+
+# Create MCP Streamable HTTP application
+mcp_http_app = mcp.streamable_http_app()
 
 
+# Manage MCP session lifecycle
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+
+    async with mcp.session_manager.run():
+        yield
+        
+        
+        
 # Create the FastAPI application
 app = FastAPI(
     title="Twiggy Genie Commerce API",
     description="Backend API for Twiggy food delivery platform",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan
 )
 
 
@@ -376,3 +393,7 @@ def cancel_customer_order(
     return cancel_order(
         db, current_user, order_id
     )
+
+
+# Mount MCP application AFTER all REST API routes
+app.mount("/", mcp_http_app)
