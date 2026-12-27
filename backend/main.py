@@ -70,6 +70,13 @@ import time
 import hmac
 import hashlib
 
+import os
+
+from dotenv import load_dotenv
+from fastapi.middleware.cors import CORSMiddleware
+
+load_dotenv()
+
 # Create MCP Streamable HTTP application
 mcp_http_app = mcp.streamable_http_app()
 
@@ -88,6 +95,25 @@ app = FastAPI(
     description="Backend API for Twiggy food delivery platform",
     version="1.0.0",
     lifespan=lifespan
+)
+
+# Configure allowed frontend origins
+cors_origins = [
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ORIGINS",
+        "http://localhost:8000,http://127.0.0.1:8000"
+    ).split(",")
+    if origin.strip()
+]
+
+# Enable CORS for the frontend
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
