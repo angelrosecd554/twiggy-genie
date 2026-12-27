@@ -8,10 +8,13 @@ from .models import Restaurant, Dish
 
 from uuid import uuid4
 
-from .models import User
+from .models import User, Confirmation
 from .schemas import EvalTokenRequest, EvalTokenResponse
-from .auth import create_access_token, get_current_user
-
+from .auth import (
+    create_access_token,
+    get_current_user,
+    get_jwt_settings
+)
 from .search import search_available_dishes
 
 from .cart import (
@@ -29,7 +32,8 @@ from .orders import (
     place_order,
     get_order_details,
     advance_order_status,
-    cancel_order
+    cancel_order,
+    get_validated_cart
 )
 
 from .schemas import PlaceOrderRequest
@@ -42,10 +46,20 @@ from .mcp_server import mcp
 from pathlib import Path
 from fastapi.staticfiles import StaticFiles
 
-from .schemas import ChatRequest, ChatResponse
-from .agent import run_genie_chat
+from .schemas import (
+    ChatRequest,
+    ChatResponse,
+    ChatToolActivity
+)
+from .agent import (
+    run_genie_chat,
+    place_order_via_mcp
+)
 import logging
 
+import time
+import hmac
+import hashlib
 
 # Create MCP Streamable HTTP application
 mcp_http_app = mcp.streamable_http_app()
@@ -217,9 +231,9 @@ def get_my_profile(
         "allergens": current_user.allergens,
         "budget": current_user.budget
     }
-    
-    
-    
+
+
+
 # ----------------------------------
 # SEARCH SAFE AND AVAILABLE DISHES
 # ----------------------------------
@@ -258,6 +272,136 @@ def search_dishes(
         )
 
 # ----------------------------------
+# CHAT ORDER APPROVAL HELPERS
+# ----------------------------------
+
+def _normalize_approval_message(message: str) -> str:
+
+    normalized = message.strip().lower()
+
+    for character in ",.!?":
+        normalized = normalized.replace(character, "")
+
+    return " ".join(normalized.split())
+
+
+def _is_explicit_approval(message: str) -> bool:
+
+    approved_phrases = {
+        "yes",
+        "yes please",
+        "yeah",
+        "yep",
+        "sure",
+        "go ahead",
+        "confirm",
+        "confirm order",
+        "proceed",
+        "proceed with order",
+        "place it",
+        "place my order",
+        "yes place it",
+        "yes place my order",
+        "yes confirm",
+        "i approve",
+        "i approve the order"
+    }
+
+    return _normalize_approval_message(message) in approved_phrases
+
+
+def _is_explicit_rejection(message: str) -> bool:
+
+    rejected_phrases = {
+        "no",
+        "no thanks",
+        "no please",
+        "cancel",
+        "cancel order",
+        "not now",
+        "stop",
+        "do not place it",
+        "dont place it"
+    }
+
+    return _normalize_approval_message(message) in rejected_phrases
+
+
+def _create_high_value_approval_token(
+    user_id: int,
+    confirmation_id: str
+) -> str:
+
+    expires_at = int(time.time()) + 120
+
+    token_payload = (
+        f"{user_id}:{confirmation_id}:{expires_at}"
+    )
+
+    secret, _, _ = get_jwt_settings()
+    secret = secret.encode("utf-8")
+
+    signature = hmac.new(
+        secret,
+        token_payload.encode("utf-8"),
+        hashlib.sha256
+    ).hexdigest()
+
+    return f"{expires_at}.{signature}"
+
+
+def _verify_high_value_approval_token(
+    token: str,
+    user_id: int,
+    confirmation_id: str
+) -> bool:
+
+    try:
+
+        expires_text, supplied_signature = token.split(".", 1)
+
+        expires_at = int(expires_text)
+
+    except (ValueError, AttributeError):
+
+        raise HTTPException(
+            status_code=403,
+            detail="Invalid high-value approval token."
+        )
+
+    if expires_at <= int(time.time()):
+
+        raise HTTPException(
+            status_code=409,
+            detail="High-value approval has expired. Please preview your order again."
+        )
+
+    token_payload = (
+        f"{user_id}:{confirmation_id}:{expires_at}"
+    )
+
+    secret, _, _ = get_jwt_settings()
+    secret = secret.encode("utf-8")
+
+    expected_signature = hmac.new(
+        secret,
+        token_payload.encode("utf-8"),
+        hashlib.sha256
+    ).hexdigest()
+
+    if not hmac.compare_digest(
+        supplied_signature,
+        expected_signature
+    ):
+
+        raise HTTPException(
+            status_code=403,
+            detail="High-value approval could not be verified."
+        )
+
+    return True
+
+# ----------------------------------
 # GEMINI AI CHAT ENDPOINT
 # ----------------------------------
 
@@ -265,6 +409,7 @@ def search_dishes(
 async def chat_with_genie(
     payload: ChatRequest,
     request: Request,
+    db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
 
@@ -280,6 +425,235 @@ async def chat_with_genie(
             detail="Authentication token is missing."
         )
 
+    confirmation_id = (
+        payload.confirmation_id.strip()
+        if payload.confirmation_id
+        else None
+    )
+
+    # Approval token cannot exist without a confirmation ID
+    if payload.high_value_approval_token and not confirmation_id:
+
+        raise HTTPException(
+            status_code=400,
+            detail="A confirmation ID is required."
+        )
+
+    # ----------------------------------
+    # HANDLE PENDING ORDER APPROVAL
+    # ----------------------------------
+
+    if confirmation_id:
+
+        confirmation = db.get(
+            Confirmation,
+            confirmation_id
+        )
+
+        if confirmation is None:
+
+            raise HTTPException(
+                status_code=404,
+                detail="Order confirmation not found. Preview your cart again."
+            )
+
+        if confirmation.user_id != current_user.id:
+
+            raise HTTPException(
+                status_code=403,
+                detail="This confirmation belongs to another user."
+            )
+
+        # Handle explicit rejection
+        if _is_explicit_rejection(payload.message):
+
+            if confirmation.consumed_at is None:
+
+                confirmation.expires_at = int(time.time())
+
+                db.commit()
+
+            return ChatResponse(
+                reply="No problem! Your order was not placed. You can continue editing your cart.",
+                approval_cancelled=True
+            )
+
+        # Do not interpret unrelated messages as approval
+        if not _is_explicit_approval(payload.message):
+
+            db.rollback()
+
+            return ChatResponse(
+                reply="Your order is waiting for confirmation. Please reply 'yes' to proceed or 'no' to cancel."
+            )
+
+        # Check whether confirmation has already been used
+        if confirmation.consumed_at is not None:
+
+            raise HTTPException(
+                status_code=409,
+                detail="This confirmation has already been used."
+            )
+
+        # Check confirmation expiry
+        if confirmation.expires_at <= int(time.time()):
+
+            raise HTTPException(
+                status_code=409,
+                detail="Your order preview has expired. Please preview your cart again."
+            )
+
+        # Revalidate the current cart
+        cart, items, total_amount = get_validated_cart(
+            db,
+            current_user
+        )
+
+        if cart.id != confirmation.cart_id:
+
+            raise HTTPException(
+                status_code=409,
+                detail="Your cart has changed. Please preview your order again."
+            )
+
+        if cart.version != confirmation.cart_version:
+
+            raise HTTPException(
+                status_code=409,
+                detail="Your cart has changed. Please preview your order again."
+            )
+
+        if total_amount != confirmation.total_amount:
+
+            raise HTTPException(
+                status_code=409,
+                detail="Your order total has changed. Please preview your cart again."
+            )
+
+        # ----------------------------------
+        # SECOND APPROVAL FOR HIGH-VALUE ORDERS
+        # ----------------------------------
+
+        high_value_approved = False
+
+        if total_amount > 2000:
+
+            # First approval: issue a separate token
+            if not payload.high_value_approval_token:
+
+                db.rollback()
+
+                approval_token = (
+                    _create_high_value_approval_token(
+                        user_id=current_user.id,
+                        confirmation_id=confirmation_id
+                    )
+                )
+
+                return ChatResponse(
+                    reply=(
+                        f"Your order total is ₹{total_amount}. "
+                        "Because this exceeds ₹2,000, I need one "
+                        "additional explicit approval. Please reply "
+                        "'yes' again to confirm this high-value order."
+                    ),
+                    high_value_approval_token=approval_token
+                )
+
+            # Second approval: verify the signed token
+            high_value_approved = (
+                _verify_high_value_approval_token(
+                    token=payload.high_value_approval_token,
+                    user_id=current_user.id,
+                    confirmation_id=confirmation_id
+                )
+            )
+
+        elif payload.high_value_approval_token:
+
+            raise HTTPException(
+                status_code=403,
+                detail="Unexpected high-value approval token."
+            )
+
+        # Release the database read transaction before
+        # calling the MCP server.
+        db.rollback()
+
+        # ----------------------------------
+        # PLACE ORDER THROUGH MCP
+        # ----------------------------------
+
+        try:
+
+            order_result = await place_order_via_mcp(
+                access_token=access_token.strip(),
+                mcp_url=(
+                    f"{str(request.base_url).rstrip('/')}/mcp"
+                ),
+                confirmation_id=confirmation_id,
+                high_value_approved=high_value_approved
+            )
+
+            if isinstance(order_result, dict):
+
+                order_id = order_result.get(
+                    "order_id",
+                    "your order"
+                )
+
+                order_status = order_result.get(
+                    "status",
+                    "PLACED"
+                )
+
+                order_total = order_result.get(
+                    "total_amount",
+                    total_amount
+                )
+
+                reply = (
+                    f"Your order has been placed successfully! "
+                    f"Order ID: #{order_id}. "
+                    f"Total: ₹{order_total}. "
+                    f"Status: {order_status}. "
+                    "Thank you for ordering with Twiggy!"
+                )
+
+            else:
+
+                reply = (
+                    "Your order was placed successfully!"
+                )
+
+            return ChatResponse(
+                reply=reply,
+                tool_calls=[
+                    {
+                        "name": "place_order",
+                        "status": "success"
+                    }
+                ],
+                order_placed=order_result
+            )
+
+        except Exception:
+
+            logging.exception(
+                "Conversational order placement failed."
+            )
+
+            raise HTTPException(
+                status_code=502,
+                detail=(
+                    "Order placement could not be completed. "
+                    "Please check your cart and order status."
+                )
+            )
+
+    # ----------------------------------
+    # NORMAL GENIE CONVERSATION
+    # ----------------------------------
 
     # Build verified user profile context
     profile = {
@@ -289,38 +663,33 @@ async def chat_with_genie(
         "budget": current_user.budget
     }
 
-
     # Convert conversation history into dictionaries
     history = [
         message.model_dump()
         for message in payload.history
     ]
 
-
     # Find the mounted MCP endpoint
     mcp_url = (
         f"{str(request.base_url).rstrip('/')}/mcp"
     )
 
-
     try:
 
         result = await run_genie_chat(
-
             access_token=access_token.strip(),
-
             message=payload.message,
-
             profile=profile,
-
             mcp_url=mcp_url,
-
             history=history
-
         )
+
 
         return ChatResponse(**result)
 
+    except HTTPException:
+
+        raise
 
     except Exception:
 
@@ -335,7 +704,6 @@ async def chat_with_genie(
                 "Please try again."
             )
         )
-
 # ----------------------------------
 # VIEW AUTHENTICATED USER CART
 # ----------------------------------

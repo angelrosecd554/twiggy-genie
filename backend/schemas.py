@@ -79,6 +79,10 @@ class ChatRequest(BaseModel):
         max_length=12
     )
 
+    confirmation_id: str | None = None
+
+    high_value_approval_token: str | None = None
+
     @field_validator("message")
     @classmethod
     def clean_message(cls, value):
@@ -109,3 +113,11 @@ class ChatResponse(BaseModel):
     recommendations: list[dict] = Field(
         default_factory=list
     )
+
+    order_preview: dict | None = None
+
+    high_value_approval_token: str | None = None
+
+    order_placed: dict | None = None
+
+    approval_cancelled: bool = False

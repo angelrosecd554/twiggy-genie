@@ -81,13 +81,17 @@ IMPORTANT RULES:
 
 ORDER SAFETY:
 
-- You cannot place or cancel orders through this chat.
-- The place_order and cancel_order tools are deliberately
-  unavailable to you.
-- Never claim that an order has been placed or cancelled.
-- To place an order, direct the user to the Review your order
-  button in the Genie application.
-- The checkout process requires explicit user approval.
+- When the user clearly wants to place or checkout their
+  current cart, call preview_order immediately.
+- Always use the actual preview returned by the tool.
+- Present the restaurant, items, quantities and total.
+- Ask the user for explicit approval before proceeding.
+- Never place or cancel orders directly through Gemini.
+- The backend handles order placement only after verifying
+  the user's explicit approval.
+- Never claim an order has been placed until the backend
+  confirms success.
+- Never treat an ambiguous response as approval.
 - Never ask users to share passwords, JWT tokens or API keys.
 
 COMMUNICATION:
@@ -267,6 +271,81 @@ def extract_function_calls(response):
 
 
 # ----------------------------------
+# CONTROLLED MCP ORDER PLACEMENT
+# ----------------------------------
+
+async def place_order_via_mcp(
+    access_token: str,
+    mcp_url: str,
+    confirmation_id: str,
+    high_value_approved: bool = False
+):
+
+    headers = {
+        "Authorization": f"Bearer {access_token}"
+    }
+
+    async with httpx2.AsyncClient(
+        headers=headers,
+        timeout=httpx2.Timeout(
+            30.0,
+            read=120.0
+        )
+    ) as http_client:
+
+        async with streamable_http_client(
+            mcp_url,
+            http_client=http_client
+        ) as (read_stream, write_stream):
+
+            async with ClientSession(
+                read_stream,
+                write_stream
+            ) as session:
+
+                await session.initialize()
+
+                result = await session.call_tool(
+                    "place_order",
+                    {
+                        "confirmation_id": confirmation_id,
+                        "high_value_approved": high_value_approved
+                    }
+                )
+
+                is_error = bool(
+                    getattr(result, "is_error", False)
+                )
+
+                structured = getattr(
+                    result,
+                    "structured_content",
+                    None
+                )
+
+                messages = [
+                    getattr(item, "text", "")
+                    for item in (result.content or [])
+                ]
+
+                if is_error:
+
+                    raise RuntimeError(
+                        "Order placement failed: "
+                        + " ".join(messages)
+                    )
+
+                if structured is not None:
+
+                    return structured
+
+                raise RuntimeError(
+                    "MCP did not return structured order details: "
+                    + " ".join(messages)
+                )
+
+
+# ----------------------------------
 # RUN GENIE AGENT
 # ----------------------------------
 
@@ -337,6 +416,7 @@ async def run_genie_chat(
 
     tool_activity = []
     recommendations = []
+    order_preview = None
 
 
     # Connect to Twiggy MCP server
@@ -492,7 +572,10 @@ async def run_genie_chat(
 
                                 tool_status = "error"
 
-                                                # Preserve structured restaurant search results
+
+
+
+                        # Preserve structured restaurant search results
                         if (
                             tool_name == "search_restaurants"
                             and tool_status == "success"
@@ -500,7 +583,6 @@ async def run_genie_chat(
 
                             search_data = tool_output
 
-                            # Handle a possible nested result structure
                             if (
                                 isinstance(search_data, dict)
                                 and isinstance(search_data.get("result"), dict)
@@ -516,6 +598,27 @@ async def run_genie_chat(
 
                                 if isinstance(found_restaurants, list):
                                     recommendations.extend(found_restaurants)
+
+
+                        # Preserve structured order preview
+                        if (
+                            tool_name == "preview_order"
+                            and tool_status == "success"
+                        ):
+
+                            preview_data = tool_output
+
+                            if (
+                                isinstance(preview_data, dict)
+                                and isinstance(preview_data.get("result"), dict)
+                            ):
+                                preview_data = preview_data["result"]
+
+                            if (
+                                isinstance(preview_data, dict)
+                                and preview_data.get("confirmation_id")
+                            ):
+                                order_preview = preview_data
 
 
                         # Record visible tool activity
@@ -546,6 +649,8 @@ async def run_genie_chat(
                     )
 
 
+
+
                 # Final response
                 final_reply = response.text
 
@@ -557,13 +662,9 @@ async def run_genie_chat(
                         "Please try rephrasing your request."
                     )
 
-
                 return {
-
-                        "reply": final_reply,
-
-                        "tool_calls": tool_activity,
-
-                        "recommendations": recommendations
-
-            }
+                    "reply": final_reply,
+                    "tool_calls": tool_activity,
+                    "recommendations": recommendations,
+                    "order_preview": order_preview
+                }

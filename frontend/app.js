@@ -32,6 +32,11 @@ let currentUser = null;
 // Stores the current Genie conversation
 let genieConversationHistory = [];
 
+// Stores pending conversational checkout approval
+let pendingOrderConfirmationId = null;
+
+let pendingHighValueApprovalToken = null;
+
 let currentCart = null;
 
 let lastOrderId = null;
@@ -1051,25 +1056,43 @@ async function searchFood(message) {
 
     try {
 
+                // Prepare the chat request
+        const chatRequestBody = {
+            message: message.trim(),
+
+            history: genieConversationHistory.slice(-12)
+        };
+
+        // Attach pending order confirmation when available
+        if (pendingOrderConfirmationId) {
+
+            chatRequestBody.confirmation_id =
+                pendingOrderConfirmationId;
+
+        }
+
+        // Attach the separate high-value approval token
+        if (pendingHighValueApprovalToken) {
+
+            chatRequestBody.high_value_approval_token =
+                pendingHighValueApprovalToken;
+
+        }
+
         // Send the message to the Gemini backend
         const result = await apiRequest(
             "/api/chat",
             {
                 method: "POST",
 
-                body: {
-                    message: message.trim(),
-
-                    history: genieConversationHistory.slice(-12)
-                }
+                body: chatRequestBody
             }
         );
-
 
         activity.remove();
 
 
-        // Save the conversation for future messages
+                // Save the conversation for future messages
         genieConversationHistory.push({
             role: "user",
             content: message.trim()
@@ -1080,13 +1103,57 @@ async function searchFood(message) {
             content: result.reply
         });
 
-
         // Keep only the latest 12 messages
         genieConversationHistory =
             genieConversationHistory.slice(-12);
 
 
-        // Display tool activity
+        // ----------------------------------
+        // HANDLE ORDER APPROVAL STATE
+        // ----------------------------------
+
+        // Save a newly generated order preview
+        if (
+            result.order_preview &&
+            result.order_preview.confirmation_id
+        ) {
+
+            pendingOrderConfirmationId =
+                result.order_preview.confirmation_id;
+
+            pendingHighValueApprovalToken = null;
+        }
+
+        // Save the second approval token for high-value orders
+        if (result.high_value_approval_token) {
+
+            pendingHighValueApprovalToken =
+                result.high_value_approval_token;
+        }
+
+        // Clear approval state after cancellation
+        if (result.approval_cancelled) {
+
+            pendingOrderConfirmationId = null;
+
+            pendingHighValueApprovalToken = null;
+        }
+
+        // Clear approval state after successful order placement
+        if (result.order_placed) {
+
+            pendingOrderConfirmationId = null;
+
+            pendingHighValueApprovalToken = null;
+
+            lastOrderId = result.order_placed.order_id || null;
+        }
+
+
+        // ----------------------------------
+        // DISPLAY TOOL ACTIVITY
+        // ----------------------------------
+
         const toolLabels = {
 
             search_restaurants: "Searched restaurants",
@@ -1098,6 +1165,8 @@ async function searchFood(message) {
             view_cart: "Checked your cart",
 
             preview_order: "Prepared order preview",
+
+            place_order: "Placed your order",
 
             track_order: "Checked order status"
 
@@ -1123,9 +1192,51 @@ async function searchFood(message) {
             });
 
 
-        // Display Gemini's answer
+                // ----------------------------------
+        // DISPLAY GEMINI RESPONSE
+        // ----------------------------------
+
         let assistantMessage = result.reply;
 
+        // Display the structured order preview only once
+        if (result.order_preview) {
+
+            const preview = result.order_preview;
+
+            const itemLines = (preview.items || []).map(item => {
+
+                return (
+                    `• ${item.quantity} × ${item.dish_name} ` +
+                    `— ₹${item.subtotal}`
+                );
+
+            });
+
+            assistantMessage =
+                "Please review your order details below." +
+                "\n\n📋 ORDER PREVIEW" +
+                `\nRestaurant: ${preview.restaurant_name}` +
+                "\n" + itemLines.join("\n") +
+                `\n\nTotal: ₹${preview.total_amount}`;
+
+            if (preview.requires_additional_confirmation) {
+
+                assistantMessage +=
+                    "\n\nThis order exceeds ₹2,000. " +
+                    "After your first approval, Genie will ask " +
+                    "for one additional approval.";
+
+            } else {
+
+                assistantMessage +=
+                    '\n\nReply "yes" to place this order, ' +
+                    'or "no" to cancel.';
+
+            }
+        }
+
+
+        // Display tool activity below the response
         if (activityMessages.length > 0) {
 
             assistantMessage +=
@@ -1144,7 +1255,8 @@ async function searchFood(message) {
         // Refresh the live cart after possible cart changes
         const cartTools = [
             "add_to_cart",
-            "view_cart"
+            "view_cart",
+            "place_order"
         ];
 
         const cartWasUsed = (result.tool_calls || []).some(
