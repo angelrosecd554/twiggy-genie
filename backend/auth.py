@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import jwt
+from pwdlib import PasswordHash
 from dotenv import load_dotenv
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -38,6 +39,27 @@ def get_jwt_settings():
 # Create bearer authentication scheme
 bearer_scheme = HTTPBearer(auto_error=False)
 
+# ----------------------------------
+# PASSWORD HASHING
+# ----------------------------------
+
+password_hasher = PasswordHash.recommended()
+
+
+def hash_password(password: str) -> str:
+
+    return password_hasher.hash(password)
+
+
+def verify_password(
+    plain_password: str,
+    stored_hash: str
+) -> bool:
+
+    return password_hasher.verify(
+        plain_password,
+        stored_hash
+    )
 
 # Generate JWT access token
 def create_access_token(user_id: int):

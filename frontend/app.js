@@ -256,75 +256,138 @@ function createProfileDialog() {
 
     dialog.id = "profile-dialog";
     dialog.className = "profile-dialog";
-
     dialog.innerHTML = `
         <form id="profile-form">
 
             <div class="profile-dialog-header">
                 <span class="profile-dialog-icon">✳</span>
 
-                <h2>Let's get to know you</h2>
+                <h2 id="auth-title">Create your Genie account</h2>
 
-                <p>
-                    Set your food preferences so Genie can
-                    find suitable meals.
+                <p id="auth-description">
+                    Sign up to enjoy personalised food recommendations.
                 </p>
             </div>
 
-            <label for="profile-city">Your city</label>
+            <div class="auth-mode-tabs">
 
-            <select id="profile-city" required>
-                <option value="Bengaluru">Bengaluru</option>
-                <option value="Mumbai">Mumbai</option>
-                <option value="Delhi">Delhi</option>
-                <option value="Hyderabad">Hyderabad</option>
-                <option value="Chennai">Chennai</option>
-                <option value="Pune">Pune</option>
-            </select>
+                <button
+                    type="button"
+                    id="auth-signup-tab"
+                    class="auth-mode-tab active"
+                >
+                    Sign Up
+                </button>
 
-            <label for="profile-diet">Dietary preference</label>
-
-            <select id="profile-diet" required>
-                <option value="veg">Vegetarian</option>
-                <option value="jain">Jain</option>
-                <option value="eggetarian">Eggetarian</option>
-                <option value="nonveg">Non-vegetarian</option>
-            </select>
-
-            <label>Declared allergens</label>
-
-            <div class="allergen-options">
-
-                ${ALLERGENS.map(allergen => `
-                    <label class="allergen-option">
-                        <input
-                            type="checkbox"
-                            name="profile-allergen"
-                            value="${allergen}"
-                        >
-                        ${allergen.replace("_", " ")}
-                    </label>
-                `).join("")}
+                <button
+                    type="button"
+                    id="auth-login-tab"
+                    class="auth-mode-tab"
+                >
+                    Log In
+                </button>
 
             </div>
 
-            <label for="profile-budget">
-                Default food budget (₹)
-            </label>
+            <div id="signup-fields">
+
+                <label for="profile-name">Full name</label>
+
+                <input
+                    id="profile-name"
+                    type="text"
+                    minlength="2"
+                    maxlength="100"
+                    placeholder="Your name"
+                    required
+                >
+
+                <label for="profile-address">Delivery address</label>
+
+                <input
+                    id="profile-address"
+                    type="text"
+                    maxlength="500"
+                    placeholder="Your delivery address"
+                    required
+                >
+
+                <label for="profile-city">Your city</label>
+
+                <select id="profile-city" required>
+                    <option value="" disabled selected>Select your city</option>
+                    <option value="Bengaluru">Bengaluru</option>
+                    <option value="Mumbai">Mumbai</option>
+                    <option value="Delhi">Delhi</option>
+                    <option value="Hyderabad">Hyderabad</option>
+                    <option value="Chennai">Chennai</option>
+                    <option value="Pune">Pune</option>
+                </select>
+
+                <label for="profile-diet">Dietary preference</label>
+
+                <select id="profile-diet" required>
+                    <option value="veg">Vegetarian</option>
+                    <option value="jain">Jain</option>
+                    <option value="eggetarian">Eggetarian</option>
+                    <option value="nonveg">Non-vegetarian</option>
+                </select>
+
+                <label>Declared allergens</label>
+
+                <div class="allergen-options">
+
+                    ${ALLERGENS.map(allergen => `
+                        <label class="allergen-option">
+                            <input
+                                type="checkbox"
+                                name="profile-allergen"
+                                value="${allergen}"
+                            >
+                            ${allergen.replace("_", " ")}
+                        </label>
+                    `).join("")}
+
+                </div>
+
+                <label for="profile-budget">
+                    Default food budget (₹)
+                </label>
+
+                <input
+                    id="profile-budget"
+                    type="number"
+                    min="1"
+                    max="100000"
+                    value="500"
+                    required
+                >
+
+            </div>
+
+            <label for="auth-email">Email address</label>
 
             <input
-                id="profile-budget"
-                type="number"
-                min="1"
-                max="100000"
-                value="500"
+                id="auth-email"
+                type="email"
+                maxlength="255"
+                placeholder="you@example.com"
                 required
             >
 
-            <p class="profile-dialog-note">
-                This prototype creates a fresh evaluation
-                session. Changing profiles does not transfer
-                an existing cart or previous orders.
+            <label for="auth-password">Password</label>
+
+            <input
+                id="auth-password"
+                type="password"
+                minlength="8"
+                maxlength="128"
+                placeholder="At least 8 characters"
+                required
+            >
+
+            <p class="profile-dialog-note" id="auth-note">
+                Your password is securely hashed before storage.
             </p>
 
             <div class="profile-dialog-actions">
@@ -339,9 +402,10 @@ function createProfileDialog() {
 
                 <button
                     type="submit"
+                    id="profile-submit"
                     class="profile-save-button"
                 >
-                    Start with Genie →
+                    Create Account →
                 </button>
 
             </div>
@@ -481,6 +545,55 @@ function createProfileDialog() {
         }
     `;
 
+        style.textContent += `
+        .profile-dialog input[type="text"],
+        .profile-dialog input[type="email"],
+        .profile-dialog input[type="password"] {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #E9E8E1;
+            border-radius: 9px;
+            background: #FAF8F3;
+            color: #202822;
+            font: inherit;
+        }
+
+        .auth-mode-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 4px;
+            background: #F2F2EA;
+            border-radius: 10px;
+            margin-bottom: 8px;
+        }
+
+        .auth-mode-tab {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: #737D74;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .auth-mode-tab.active {
+            background: #176B4D;
+            color: white;
+        }
+
+        #signup-fields {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        #signup-fields[hidden] {
+            display: none;
+        }
+    `;
+
     document.head.appendChild(style);
 
     return dialog;
@@ -613,15 +726,268 @@ async function loadCurrentProfile() {
 }
 
 
-// ---------- 5. INITIALIZE PROFILE FORM ----------
+// ---------- AUTHENTICATION MODE ----------
+
+function setAuthMode(mode) {
+
+    const dialog = document.getElementById("profile-dialog");
+
+    const signupFields = document.getElementById("signup-fields");
+
+    const signupTab = document.getElementById("auth-signup-tab");
+
+    const loginTab = document.getElementById("auth-login-tab");
+
+    const title = document.getElementById("auth-title");
+
+    const description = document.getElementById("auth-description");
+
+    const submitButton = document.getElementById("profile-submit");
+
+    const authNote = document.getElementById("auth-note");
+
+    const errorElement = document.getElementById("profile-error");
+
+    dialog.dataset.authMode = mode;
+
+    const isSignup = mode === "signup";
+
+    signupFields.hidden = !isSignup;
+
+    // Disable hidden signup fields so they are not validated
+        signupFields.querySelectorAll("input, select").forEach(field => {
+
+        field.disabled = !isSignup;
+
+        // Allergen checkboxes are optional
+        field.required = isSignup && field.type !== "checkbox";
+
+    });
+
+    signupTab.classList.toggle("active", isSignup);
+
+    loginTab.classList.toggle("active", !isSignup);
+
+    title.textContent = isSignup
+        ? "Create your Genie account"
+        : "Welcome back!";
+
+    description.textContent = isSignup
+        ? "Sign up to enjoy personalised food recommendations."
+        : "Log in to continue with your saved Genie profile.";
+
+    submitButton.textContent = isSignup
+        ? "Create Account →"
+        : "Log In →";
+
+    authNote.textContent = isSignup
+        ? "Your password is securely hashed before storage."
+        : "Enter your registered email and password.";
+
+    errorElement.textContent = "";
+
+}
+
+
+// ---------- AUTHENTICATION FORM SUBMISSION ----------
+
+async function handleAuthSubmit(event) {
+
+    event.preventDefault();
+
+    const dialog = document.getElementById("profile-dialog");
+
+    const errorElement = document.getElementById("profile-error");
+
+    const submitButton = document.getElementById("profile-submit");
+
+    const mode = dialog.dataset.authMode || "signup";
+
+    errorElement.textContent = "";
+
+    submitButton.disabled = true;
+
+    try {
+
+        const email = document.getElementById("auth-email").value.trim();
+
+        const password = document.getElementById("auth-password").value;
+
+        let endpoint;
+
+        let payload;
+
+        if (mode === "signup") {
+
+            endpoint = "/api/auth/signup";
+
+            const allergens = Array.from(
+                document.querySelectorAll(
+                    'input[name="profile-allergen"]:checked'
+                )
+            ).map(input => input.value);
+
+            payload = {
+
+                name: document.getElementById("profile-name").value.trim(),
+
+                email,
+
+                password,
+
+                address: document.getElementById("profile-address").value.trim(),
+
+                city: document.getElementById("profile-city").value,
+
+                diet: document.getElementById("profile-diet").value,
+
+                allergens,
+
+                budget: Number(
+                    document.getElementById("profile-budget").value
+                )
+
+            };
+
+        } else {
+
+            endpoint = "/api/auth/login";
+
+            payload = {
+                email,
+                password
+            };
+
+        }
+
+
+        const result = await apiRequest(
+            endpoint,
+            {
+                method: "POST",
+                body: payload
+            }
+        );
+
+
+        // Save authenticated session
+        accessToken = result.token;
+
+        sessionStorage.setItem(
+            TOKEN_KEY,
+            accessToken
+        );
+
+        lastOrderId = null;
+
+        // Clear previous conversation and pending approvals
+        genieConversationHistory = [];
+
+        pendingOrderConfirmationId = null;
+
+        pendingHighValueApprovalToken = null;
+
+        // Close authentication dialog
+        dialog.close();
+
+        // Restore authenticated user's profile and cart
+        await loadCurrentProfile();
+
+        if (mode === "signup") {
+
+            appendAssistantMessage(
+                `Welcome to Genie, ${currentUser.name}! ` +
+                "Your account has been created successfully."
+            );
+
+            announce("Your Genie account was created.");
+
+        } else {
+
+            appendAssistantMessage(
+                `Welcome back, ${currentUser.name}! ` +
+                "Your profile and cart have been restored."
+            );
+
+            announce("You are logged in successfully.");
+
+        }
+
+    } catch (error) {
+
+        console.error("Authentication error:", error);
+
+        errorElement.textContent = error.message;
+
+    } finally {
+
+        submitButton.disabled = false;
+
+    }
+
+}
+
+// ---------- USER LOGOUT ----------
+
+function logoutGenie() {
+
+    const confirmed = window.confirm(
+        "Are you sure you want to log out of Genie?"
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    // Clear authentication session
+    accessToken = null;
+
+    sessionStorage.removeItem(TOKEN_KEY);
+
+    // Clear current user state
+    currentUser = null;
+
+    currentCart = null;
+
+    lastOrderId = null;
+
+    // Clear conversation and pending approvals
+    genieConversationHistory = [];
+
+    pendingOrderConfirmationId = null;
+
+    pendingHighValueApprovalToken = null;
+
+    // Reload Genie and return to authentication screen
+    window.location.reload();
+}
+
+// ---------- INITIALIZE PROFILE FORM ----------
 
 function setupProfileEvents() {
 
     const dialog = createProfileDialog();
 
-    document.getElementById("profile-form")
-        .addEventListener("submit", createDemoProfile);
+    // Default authentication mode
+    setAuthMode("signup");
 
+    // Switch to signup
+    document.getElementById("auth-signup-tab")
+        .addEventListener("click", () => {
+            setAuthMode("signup");
+        });
+
+    // Switch to login
+    document.getElementById("auth-login-tab")
+        .addEventListener("click", () => {
+            setAuthMode("login");
+        });
+
+    // Handle form submission
+    document.getElementById("profile-form")
+        .addEventListener("submit", handleAuthSubmit);
+
+    // Close dialog
     document.getElementById("profile-cancel")
         .addEventListener("click", () => dialog.close());
 
@@ -630,10 +996,13 @@ function setupProfileEvents() {
         openProfileDialog
     );
 
+        // Handle user logout
+    document.getElementById("logout-button")
+        .addEventListener("click", logoutGenie);
+
     document.getElementById("location-button")
         .addEventListener("click", openProfileDialog);
 }
-
 
 
 

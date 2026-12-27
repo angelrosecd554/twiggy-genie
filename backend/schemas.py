@@ -36,7 +36,120 @@ class EvalTokenRequest(BaseModel):
 class EvalTokenResponse(BaseModel):
     token: str
 
+# ----------------------------------
+# USER SIGNUP
+# ----------------------------------
 
+class SignupRequest(BaseModel):
+
+    name: str = Field(
+        min_length=2,
+        max_length=100
+    )
+
+    email: str = Field(
+        min_length=5,
+        max_length=255
+    )
+
+    password: str = Field(
+        min_length=8,
+        max_length=128
+    )
+
+    address: str = Field(
+        min_length=1,
+        max_length=500
+    )
+
+    city: str = Field(
+        min_length=1,
+        max_length=100
+    )
+
+    diet: Literal["veg", "jain", "eggetarian", "nonveg"]
+
+    allergens: list[str] = Field(default_factory=list)
+
+    budget: int = Field(
+        default=500,
+        gt=0
+    )
+
+    @field_validator("name", "address", "city")
+    @classmethod
+    def clean_text_fields(cls, value):
+
+        value = value.strip()
+
+        if not value:
+            raise ValueError("This field cannot be empty.")
+
+        return value
+
+    @field_validator("email")
+    @classmethod
+    def clean_email(cls, value):
+
+        value = value.strip().lower()
+
+        if (
+            "@" not in value
+            or "." not in value.rsplit("@", 1)[-1]
+        ):
+            raise ValueError("Enter a valid email address.")
+
+        return value
+
+    @field_validator("allergens")
+    @classmethod
+    def clean_allergens(cls, values):
+
+        return [
+            allergen.strip().lower()
+            for allergen in values
+            if allergen.strip()
+        ]
+
+
+# ----------------------------------
+# USER LOGIN
+# ----------------------------------
+
+class LoginRequest(BaseModel):
+
+    email: str = Field(
+        min_length=5,
+        max_length=255
+    )
+
+    password: str = Field(
+        min_length=1,
+        max_length=128
+    )
+
+    @field_validator("email")
+    @classmethod
+    def clean_email(cls, value):
+
+        value = value.strip().lower()
+
+        if (
+            "@" not in value
+            or "." not in value.rsplit("@", 1)[-1]
+        ):
+            raise ValueError("Enter a valid email address.")
+
+        return value
+
+
+# ----------------------------------
+# AUTHENTICATION RESPONSE
+# ----------------------------------
+
+class AuthResponse(BaseModel):
+
+    token: str
 
 class AddCartItemRequest(BaseModel):
     dish_id: str = Field(min_length=1)
@@ -121,3 +234,5 @@ class ChatResponse(BaseModel):
     order_placed: dict | None = None
 
     approval_cancelled: bool = False
+
+    gemini_usage: dict | None = None

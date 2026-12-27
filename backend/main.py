@@ -2,6 +2,7 @@
 from fastapi import FastAPI, Depends, HTTPException, Query, Request
 from sqlalchemy import select, func
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 
 from .database import get_db
 from .models import Restaurant, Dish
@@ -9,11 +10,19 @@ from .models import Restaurant, Dish
 from uuid import uuid4
 
 from .models import User, Confirmation
-from .schemas import EvalTokenRequest, EvalTokenResponse
+from .schemas import (
+    EvalTokenRequest,
+    EvalTokenResponse,
+    SignupRequest,
+    LoginRequest,
+    AuthResponse
+)
 from .auth import (
     create_access_token,
     get_current_user,
-    get_jwt_settings
+    get_jwt_settings,
+    hash_password,
+    verify_password
 )
 from .search import search_available_dishes
 
@@ -177,6 +186,124 @@ def get_restaurant_menu(
         ]
     }
 
+# ----------------------------------
+# USER SIGNUP ENDPOINT
+# ----------------------------------
+
+@app.post(
+    "/api/auth/signup",
+    response_model=AuthResponse,
+    status_code=201
+)
+def signup_user(
+    payload: SignupRequest,
+    db: Session = Depends(get_db)
+):
+
+    # Check whether the email already exists
+    existing_user = db.scalar(
+        select(User).where(
+            func.lower(User.email) == payload.email
+        )
+    )
+
+    if existing_user:
+
+        raise HTTPException(
+            status_code=409,
+            detail="An account with this email already exists."
+        )
+
+    # Create a new user with a securely hashed password
+    user = User(
+        name=payload.name,
+        email=payload.email,
+        password_hash=hash_password(payload.password),
+        address=payload.address,
+        city=payload.city,
+        diet=payload.diet,
+        allergens=payload.allergens,
+        budget=payload.budget
+    )
+
+    try:
+
+        db.add(user)
+        db.flush()
+
+        # Generate JWT for the new user
+        token = create_access_token(user.id)
+
+        db.commit()
+
+        return AuthResponse(token=token)
+
+    except IntegrityError:
+
+        db.rollback()
+
+        raise HTTPException(
+            status_code=409,
+            detail="An account with this email already exists."
+        )
+
+    except Exception:
+
+        db.rollback()
+        raise
+
+
+# ----------------------------------
+# USER LOGIN ENDPOINT
+# ----------------------------------
+
+@app.post(
+    "/api/auth/login",
+    response_model=AuthResponse
+)
+def login_user(
+    payload: LoginRequest,
+    db: Session = Depends(get_db)
+):
+
+    # Find the account using its email
+    user = db.scalar(
+        select(User).where(
+            func.lower(User.email) == payload.email
+        )
+    )
+
+    # Keep the error message generic
+    if user is None or not user.password_hash:
+
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid email or password."
+        )
+
+    # Verify the submitted password
+    try:
+
+        password_valid = verify_password(
+            payload.password,
+            user.password_hash
+        )
+
+    except Exception:
+
+        password_valid = False
+
+    if not password_valid:
+
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid email or password."
+        )
+
+    # Generate a fresh access token
+    token = create_access_token(user.id)
+
+    return AuthResponse(token=token)
 
 # ----------------------------------
 # EVALUATION TOKEN ENDPOINT

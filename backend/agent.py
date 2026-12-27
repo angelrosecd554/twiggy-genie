@@ -78,6 +78,18 @@ IMPORTANT RULES:
 - Use Indian Rupees (₹) for prices.
 - Never claim a cart or order action succeeded unless
   the corresponding tool returned success.
+- Never recommend or add a dish containing an allergen
+  declared in the verified user profile.
+- If a requested dish conflicts with a declared allergen,
+  clearly explain the conflict and suggest a safe alternative.
+- If no safe matching dishes are returned by the tools,
+  explain that no matching options were found.
+- Never repeat nearly identical restaurant or dish searches
+  to bypass dietary or allergen restrictions.
+- Never weaken a user's dietary or allergen constraints
+  just to produce a recommendation.
+- After repeated unsuccessful searches, stop searching
+  and provide a clear response.
 
 ORDER SAFETY:
 
@@ -418,6 +430,58 @@ async def run_genie_chat(
     recommendations = []
     order_preview = None
 
+        # ----------------------------------
+    # GEMINI TOKEN USAGE TRACKING
+    # ----------------------------------
+
+    usage_totals = {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "total_tokens": 0,
+        "tracked_generations": 0
+    }
+
+    def record_gemini_usage(gemini_response):
+
+        metadata = getattr(
+            gemini_response,
+            "usage_metadata",
+            None
+        )
+
+        if metadata is None:
+            return
+
+        input_tokens = int(
+            getattr(metadata, "prompt_token_count", 0) or 0
+        )
+
+        candidate_tokens = int(
+            getattr(metadata, "candidates_token_count", 0) or 0
+        )
+
+        thinking_tokens = int(
+            getattr(metadata, "thoughts_token_count", 0) or 0
+        )
+
+        output_tokens = candidate_tokens + thinking_tokens
+
+        total_tokens = int(
+            getattr(metadata, "total_token_count", 0) or 0
+        )
+
+        if input_tokens or output_tokens or total_tokens:
+
+            usage_totals["input_tokens"] += input_tokens
+
+            usage_totals["output_tokens"] += output_tokens
+
+            usage_totals["total_tokens"] += (
+                total_tokens or input_tokens + output_tokens
+            )
+
+            usage_totals["tracked_generations"] += 1
+
 
     # Connect to Twiggy MCP server
     async with httpx2.AsyncClient(
@@ -481,6 +545,8 @@ async def run_genie_chat(
                 response = await chat.send_message(
                     message.strip()
                 )
+
+                record_gemini_usage(response)
 
 
                 # Process tool calls manually
@@ -647,7 +713,7 @@ async def run_genie_chat(
                     response = await chat.send_message(
                         function_responses
                     )
-
+                    record_gemini_usage(response)
 
 
 
@@ -666,5 +732,6 @@ async def run_genie_chat(
                     "reply": final_reply,
                     "tool_calls": tool_activity,
                     "recommendations": recommendations,
-                    "order_preview": order_preview
+                    "order_preview": order_preview,
+                    "gemini_usage": usage_totals
                 }
